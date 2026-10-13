@@ -16,6 +16,13 @@ add_library(TMatrix STATIC TMatrix/src/TMatrix.cpp)
 target_include_directories(TMatrix PUBLIC TMatrix/include)
 target_link_libraries(TMatrix PUBLIC TMathVector)
 
+add_library(TTriangleMatrix STATIC TTriangleMatrix/src/TTriangleMatrix.cpp)
+target_include_directories(TTriangleMatrix PUBLIC TTriangleMatrix/include)
+target_link_libraries(TTriangleMatrix PUBLIC TMatrix)
+
+add_executable(matrix_calculator app/main.cpp)
+target_link_libraries(matrix_calculator PRIVATE TTriangleMatrix)
+
 add_executable(iterator_demo examples/iterator_demo.cpp)
 target_link_libraries(iterator_demo PRIVATE TVector)
 
@@ -39,8 +46,12 @@ if(BUILD_TESTING)
     add_executable(test_tmatrix TMatrix/tests/test_tmatrix.cpp)
     target_link_libraries(test_tmatrix PRIVATE TMatrix GTest::gtest_main)
 
+    add_executable(test_ttrianglematrix TTriangleMatrix/tests/test_ttrianglematrix.cpp)
+    target_link_libraries(test_ttrianglematrix PRIVATE TTriangleMatrix GTest::gtest_main)
+
     include(GoogleTest)
     gtest_discover_tests(test_tvector DISCOVERY_MODE PRE_TEST)
     gtest_discover_tests(test_tmathvector DISCOVERY_MODE PRE_TEST)
     gtest_discover_tests(test_tmatrix DISCOVERY_MODE PRE_TEST)
+    gtest_discover_tests(test_ttrianglematrix DISCOVERY_MODE PRE_TEST)
 endif()
