@@ -1,28 +1,110 @@
 #include "BitField.h"
-#include <iostream>
+
+#include <gtest/gtest.h>
+
 #include <sstream>
 #include <stdexcept>
 #include <utility>
 
-namespace { int failures = 0; void check(bool c, const char* m) { if (!c) { std::cerr << "FAILED: " << m << '\n'; ++failures; } } }
+TEST(BitFieldTests, SetsAndReadsBitsAcrossWords) {
+    BitField field(35);
+    field.set(0);
+    field.set(31);
+    field.set(34);
 
-int main() {
-    BitField field(35); field.set(0); field.set(31); field.set(34);
-    check(field.get(0) && field.get(31) && field.get(34), "set/get across words");
-    field.reset(31); check(!field.get(31), "reset");
-    bool range_error = false; try { field.set(35); } catch (const std::out_of_range&) { range_error = true; }
-    check(range_error, "bounds check");
-    std::istringstream input("01110101010011000010010101000010101111");
-    BitField sample; input >> sample; std::ostringstream output; output << sample;
-    check(output.str() == "01110101010011000010010101000010101111", "stream round trip");
-    BitField left(5), right(5); left.set(0); left.set(2); right.set(2); right.set(3);
-    check((left & right).get(2) && !(left & right).get(0), "intersection");
-    check((left | right).get(0) && (left | right).get(3), "union");
-    check((~left).get(1) && !(~left).get(0), "complement");
-    BitField copy = left; check(copy == left, "copy constructor");
-    BitField moved = std::move(copy); check(moved == left, "move constructor");
-    BitField assigned; assigned = moved; check(assigned == left, "copy assignment");
-    bool size_error = false; try { left |= BitField(6); } catch (const std::invalid_argument&) { size_error = true; }
-    check(size_error, "different sizes rejected");
-    return failures == 0 ? 0 : 1;
+    EXPECT_TRUE(field.get(0));
+    EXPECT_TRUE(field.get(31));
+    EXPECT_TRUE(field.get(34));
+}
+
+TEST(BitFieldTests, ResetsBit) {
+    BitField field(35);
+    field.set(31);
+    field.reset(31);
+
+    EXPECT_FALSE(field.get(31));
+}
+
+TEST(BitFieldTests, RejectsOutOfRangeIndex) {
+    BitField field(35);
+    EXPECT_THROW(field.set(35), std::out_of_range);
+}
+
+TEST(BitFieldTests, StreamRoundTrip) {
+    const char* text = "01110101010011000010010101000010101111";
+    std::istringstream input(text);
+    BitField field;
+    ASSERT_TRUE(input >> field);
+
+    std::ostringstream output;
+    output << field;
+    EXPECT_EQ(output.str(), text);
+}
+
+TEST(BitFieldTests, Intersection) {
+    BitField left(5), right(5);
+    left.set(0);
+    left.set(2);
+    right.set(2);
+    right.set(3);
+
+    const BitField intersection = left & right;
+    EXPECT_TRUE(intersection.get(2));
+    EXPECT_FALSE(intersection.get(0));
+}
+
+TEST(BitFieldTests, Union) {
+    BitField left(5), right(5);
+    left.set(0);
+    left.set(2);
+    right.set(2);
+    right.set(3);
+
+    const BitField combined = left | right;
+    EXPECT_TRUE(combined.get(0));
+    EXPECT_TRUE(combined.get(3));
+}
+
+TEST(BitFieldTests, Complement) {
+    BitField field(5);
+    field.set(0);
+    field.set(2);
+
+    const BitField complement = ~field;
+    EXPECT_TRUE(complement.get(1));
+    EXPECT_FALSE(complement.get(0));
+}
+
+TEST(BitFieldTests, CopyConstructor) {
+    BitField field(5);
+    field.set(0);
+    field.set(2);
+
+    const BitField copy = field;
+    EXPECT_EQ(copy, field);
+}
+
+TEST(BitFieldTests, MoveConstructor) {
+    BitField field(5);
+    field.set(0);
+    field.set(2);
+
+    BitField copy = field;
+    const BitField moved = std::move(copy);
+    EXPECT_EQ(moved, field);
+}
+
+TEST(BitFieldTests, CopyAssignment) {
+    BitField field(5);
+    field.set(0);
+    field.set(2);
+
+    BitField assigned;
+    assigned = field;
+    EXPECT_EQ(assigned, field);
+}
+
+TEST(BitFieldTests, RejectsDifferentSizes) {
+    BitField field(5);
+    EXPECT_THROW(field |= BitField(6), std::invalid_argument);
 }
