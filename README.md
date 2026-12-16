@@ -15,6 +15,5 @@
 | Queue-Algorithms | main | [Queue-Algorithms](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/Queue-Algorithms) |
 | QueueOnList-Algorithms | main | [QueueOnList-Algorithms](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/QueueOnList-Algorithms) |
 | SetsAndBitfield-Algorithms- | main | [SetsAndBitfield-Algorithms-](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/SetsAndBitfield-Algorithms-) |
-| Stack-Algorithms | homework-5 | [Stack-Algorithms--homework-5](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/Stack-Algorithms--homework-5) |
 | Stack-Algorithms | main | [Stack-Algorithms](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/Stack-Algorithms) |
 | StackOnList-Algorithms | main | [StackOnList-Algorithms](https://github.com/Dev1loj1/MyLabsAlgorithms/tree/StackOnList-Algorithms) |
